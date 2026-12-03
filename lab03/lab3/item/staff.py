@@ -28,3 +28,11 @@ class Staff(Weapon):
 
     def _max_damage(self) -> int:
         return int(self.damage * (1 + self._scatter) + 0.5)
+        
+    @property
+    def min_damage(self) -> int:
+        return self._min_damage()
+
+    @property
+    def max_damage(self) -> int:
+        return self._max_damage()

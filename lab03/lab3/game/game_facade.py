@@ -21,6 +21,7 @@ from lab3.world.dragon_lair import DragonLair
 from lab3.world.forest import Forest
 from lab3.world.haunted_manor import HauntedManor
 from lab3.world.location_registry import LocationRegistry
+from lab3.core.game_errors import HeroAlreadyExistsError, HeroNotFoundError
 
 
 class GameFacade:
@@ -83,12 +84,12 @@ class GameFacade:
     def get_hero(self, name: str) -> Hero:
         hero = self._heroes.find_by_name(name)
         if hero is None:
-            raise ValueError(f"Героя с именем {name} нет")
+            raise HeroNotFoundError(name)
         return hero
 
     def create_hero(self, name: str, hero_class_code: str) -> Hero:
         if self._heroes.find_by_name(name) is not None:
-            raise ValueError(f"Герой с именем {name} уже есть")
+            raise HeroAlreadyExistsError(name)
         hero_class = HeroClass.by_code(hero_class_code)
         hero = (
             Hero.Builder().set_name(name).set_hero_class(hero_class)

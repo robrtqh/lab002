@@ -30,16 +30,21 @@ class HeroClass(Enum):
     def get_starter_kit(self, catalog: ItemCatalog) -> StarterKitFactory:
         return self._kit_factory(catalog)
 
-    def create_defense(self, armor: Armor, level: int) -> DamageHandler:
-        """Собирает цепочку защиты: уклонение -> броня -> барьер (звенья без значения не создаются)."""
-        evasion = self.evasion
-        barrier = self.barrier
+    def evasion_at(self, level: int) -> float:
+        """Вероятность уклонения на данном уровне."""
+        return 0.10 if self is HeroClass.MAGE and level >= 3 else self.evasion
+
+    def barrier_at(self, level: int) -> int:
+        """Прочность барьера на данном уровне."""
         if self is HeroClass.WARRIOR and level >= 3:
-            barrier = 20
-        elif self is HeroClass.RANGER and level >= 5:
-            barrier = 15
-        elif self is HeroClass.MAGE and level >= 3:
-            evasion = 0.10
+            return 20
+        if self is HeroClass.RANGER and level >= 5:
+            return 15
+        return self.barrier
+
+    def create_defense(self, armor: Armor, level: int) -> DamageHandler:
+        evasion = self.evasion_at(level)
+        barrier = self.barrier_at(level)
 
         armor_handler = ArmorHandler(armor.defense)
         first: DamageHandler = armor_handler

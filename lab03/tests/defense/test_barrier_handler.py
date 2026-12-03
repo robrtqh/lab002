@@ -16,14 +16,14 @@ from lab3.defense.damage import Damage
     ],
 )
 def test_handles_damage_boundaries(incoming, absorbed, remaining):
-    # Arrange: барьер прочностью 30 и входящий урон
+    # Arrange
     barrier = BarrierHandler(30)
     damage = Damage(incoming)
 
     # Act
     barrier.handle(damage)
 
-    # Assert: ожидания берём из правила барьера, а не из кода
+    # Assert
     assert damage.absorbed == absorbed
     assert damage.amount == remaining
 

@@ -7,6 +7,7 @@ from lab3.item.item import Item
 from lab3.item.weapon import Weapon
 from lab3.kit.starter_kit_factory import StarterKitFactory
 from lab3.progress.achievement import Achievement
+from lab3.core.game_errors import InsufficientGoldError
 
 MAX_NAME_LENGTH = 20
 STARTING_GOLD = 50
@@ -104,7 +105,12 @@ class Hero(Combatant):
 
     def roll_damage(self) -> Hit:
         hit = self._weapon.roll_damage()
-        return Hit(hit.damage + (self._level - 1) * DAMAGE_PER_LEVEL, hit.critical)
+        return Hit(hit.damage + self.level_damage_bonus, hit.critical)
+
+    @property
+    def level_damage_bonus(self) -> int:
+        """Прибавка к урону оружия за уровень героя."""
+        return (self._level - 1) * DAMAGE_PER_LEVEL
 
     def receive_hit(self, amount: int) -> Damage:
         damage = Damage(amount)
@@ -136,7 +142,7 @@ class Hero(Combatant):
 
     def spend_gold(self, amount: int) -> None:
         if amount > self._gold:
-            raise RuntimeError(f"Не хватает золота: нужно {amount}, есть {self._gold}")
+            raise InsufficientGoldError(amount, self._gold)
         self._gold -= amount
 
     def add_item(self, item: Item) -> None:
